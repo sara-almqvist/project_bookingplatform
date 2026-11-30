@@ -12,8 +12,16 @@ export const registerController = async (req, res, next) => {
       return res.status(409).json({ error: 'Användarnamnet är upptaget' });
     }
     const user = await User.create({ username, password: hashedPassword });
+
+    const token = jwt.sign(
+      { id: user._id, username: user.username, role: user.role },
+      process.env.JWT_SECRET,
+      { expiresIn: '1h' }
+    );
+
     return res.status(201).json({
       message: 'Användare skapad',
+      token,
       user: { id: user._id, username: user.username, role: user.role },
     });
   } catch (error) {
