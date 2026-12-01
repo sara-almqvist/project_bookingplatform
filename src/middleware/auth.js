@@ -1,6 +1,7 @@
 import bcrypt from 'bcrypt';
 import { isText } from '../utils/helpfunctions.js';
 import jwt from 'jsonwebtoken';
+import { permissions } from '../constants/roles.js';
 
 export function validateCredentials(req, res, next) {
   const { username, password } = req.body ?? {};
@@ -72,6 +73,18 @@ export function requireAuth(req, res, next) {
 export function requireRole(role) {
   return (req, res, next) => {
     if (req.user.role !== role) {
+      return res.status(403).json({ error: 'Behörighet saknas' });
+    }
+    next();
+  };
+}
+
+//Check permissions after requireAuth
+export function authorize(action) {
+  return (req, res, next) => {
+    const allowed = permissions[req.user.role] ?? [];
+
+    if (!allowed.includes(action)) {
       return res.status(403).json({ error: 'Behörighet saknas' });
     }
     next();
