@@ -1,5 +1,13 @@
+import { logger } from '../utils/logger.js';
+
 export function errorHandler(err, req, res, next) {
-  console.error('Serverfel', err);
+  logger.error(err.message || 'Serverfel', {
+    stack: err.stack,
+    method: req.method,
+    url: req.originalUrl,
+    statusCode: err.statusCode || 500,
+  });
+
   // Om ett svar redan har börjat skickas, låt Express standardhanterare ta över
   if (res.headersSent) {
     return next(err);

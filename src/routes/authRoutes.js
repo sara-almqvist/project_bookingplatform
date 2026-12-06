@@ -3,7 +3,7 @@ import { validateCredentials, validateNewUser } from '../middleware/auth.js';
 import {
   registerController,
   logInController,
-} from '../controllers/authControllers.js';
+} from '../controllers/authController.js';
 
 const router = express.Router();
 
