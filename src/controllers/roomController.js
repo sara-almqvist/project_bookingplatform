@@ -1,5 +1,6 @@
 import mongoose from 'mongoose';
 import { Room } from '../models/Room.js';
+import { redis } from '../config/cache.js';
 
 export const createRoom = async (res, req, next) => {
   const { name, capacity, type } = req.body;
@@ -11,6 +12,7 @@ export const createRoom = async (res, req, next) => {
     }
 
     const newRoom = await Room.create({ name, capacity, type });
+    await redis.del('rooms:all');
 
     return res.status(201).json({
       message: 'Rum skapat',
@@ -27,8 +29,16 @@ export const createRoom = async (res, req, next) => {
 
 export const getAllRooms = async (req, res, next) => {
   try {
+    const cacheKey = 'rooms:all';
+
+    const cached = await redis.get(cacheKey);
+    if (cached) {
+      return res.json(JSON.parse(cached));
+    }
+
     const allRooms = await Room.find();
 
+    await redis.setEx(cacheKey, 3600, JSON.stringify(allRooms));
     return res.status(200).json({ rooms: allRooms, count: allRooms.length });
   } catch (error) {
     next(error);
@@ -53,7 +63,7 @@ export const updateRoom = async (req, res, next) => {
     if (!updatedRoom) {
       return res.status(404).json({ error: 'Rummet hittades inte' });
     }
-
+    await redis.del('rooms:all');
     return res
       .status(200)
       .json({ message: 'Rummet har uppdaterats', room: updateRoom });
@@ -75,6 +85,7 @@ export const deleteRoom = async (req, res, next) => {
       return res.status(404).json({ error: 'Rummet hittades inte' });
     }
 
+    await redis.del('rooms:all');
     return res
       .status(200)
       .json({ message: 'Rummet har tagits bort', room: deletedRoom });

@@ -1,10 +1,10 @@
 import express from 'express';
-import { authorize, requireAuth } from '../middleware/auth.js';
+import { authorize, requireAuth, requireRole } from '../middleware/auth.js';
 import { deleteUser, getAllUsers } from '../controllers/userController.js';
 
 const router = express.Router();
 
-router.use(requireAuth, authorize('handleUsers'));
+router.use(requireAuth, requireRole('admin'), authorize('handleUsers'));
 
 router.get('/', getAllUsers);
 
