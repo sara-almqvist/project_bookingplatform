@@ -7,6 +7,7 @@ import {
   updateBooking,
 } from '../controllers/bookingController.js';
 import { loadOwnBooking } from '../middleware/ownBooking.js';
+import { validateDateFields } from '../utils/helpfunctions.js';
 
 const router = express.Router();
 
@@ -15,11 +16,20 @@ router.use(requireAuth);
 router
   .route('/')
   .get(authorize('readOwn'), getBookings) //Hämta användarens bokningar (User) eller alla bokningar (Admin)
-  .post(authorize('createOwn'), createBooking); //Skapa en ny bokning
+  .post(
+    authorize('createOwn'),
+    validateDateFields('startTime', 'endTime'),
+    createBooking
+  ); //Skapa en ny bokning
 
 router
   .route('/:id')
-  .put(authorize('updateOwn'), loadOwnBooking, updateBooking) //Uppdatera en bokning
+  .put(
+    authorize('updateOwn'),
+    loadOwnBooking,
+    validateDateFields('startTime', 'endTime'),
+    updateBooking
+  ) //Uppdatera en bokning
   .delete(authorize('deleteOwn'), loadOwnBooking, deleteBooking); //Ta bort en bokning
 //Ska bara kunna göras av skaparen eller Admin
 
