@@ -1,4 +1,5 @@
 import { Booking } from '../models/Booking.js';
+import mongoose from 'mongoose';
 
 export const getBookings = async (req, res, next) => {
   const isUser = req.user.role === 'user';

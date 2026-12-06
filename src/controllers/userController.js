@@ -1,4 +1,5 @@
 import { User } from '../models/User.js';
+import mongoose from 'mongoose';
 
 export const getAllUsers = async (req, res, next) => {
   try {
@@ -22,9 +23,7 @@ export const deleteUser = async (req, res, next) => {
       return res.status(404).json({ error: 'Användaren hittades inte' });
     }
 
-    return res
-      .status(200)
-      .json({ message: 'Användaren har tagits bort', user: deletedUser });
+    return res.status(200).json({ message: 'Användaren har tagits bort' });
   } catch (error) {
     next(error);
   }

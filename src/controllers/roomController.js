@@ -2,7 +2,7 @@ import mongoose from 'mongoose';
 import { Room } from '../models/Room.js';
 import { redis } from '../config/cache.js';
 
-export const createRoom = async (res, req, next) => {
+export const createRoom = async (req, res, next) => {
   const { name, capacity, type } = req.body;
 
   try {
@@ -17,6 +17,7 @@ export const createRoom = async (res, req, next) => {
     return res.status(201).json({
       message: 'Rum skapat',
       room: {
+        id: newRoom._id,
         name: newRoom.name,
         capacity: newRoom.capacity,
         type: newRoom.type,

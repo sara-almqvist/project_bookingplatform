@@ -9,3 +9,5 @@ router.use(requireAuth, requireRole('admin'), authorize('handleUsers'));
 router.get('/', getAllUsers);
 
 router.delete('/:id', deleteUser);
+
+export default router;
