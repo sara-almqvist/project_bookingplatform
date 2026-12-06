@@ -4,10 +4,12 @@ import roomsRoutes from './routes/roomsRoutes.js';
 import bookingsRoutes from './routes/bookingsRoutes.js';
 import usersRoutes from './routes/usersRoutes.js';
 import { errorHandler } from './middleware/errorHandler.js';
+import { requestLogger } from './middleware/requestLogger.js';
 
 export const app = express();
 
 app.use(express.json());
+app.use(requestLogger);
 
 app.use('/auth', authRoutes);
 app.use('/rooms', roomsRoutes);
