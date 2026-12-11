@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>My Coworking space</title>
+    <style>
+      body {
+        font-family: sans-serif;
+        max-width: 600px;
+        margin: 2rem auto;
+      }
+      .notis {
+        background: #e0f7fa;
+        padding: 10px;
+        margin-bottom: 10px;
+        border-left: 4px solid #00acc1;
+      }
+      form {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        margin-bottom: 2rem;
+      }
+      label {
+        font-weight: bold;
+        font-size: 0.9rem;
+        margin-bottom: -5px;
+      }
+      .hidden {
+        display: none;
+      }
+    </style>
+    <link rel="stylesheet" href="style.css" />
+    <script src="/socket.io/socket.io.js" defer></script>
+    <script type="module" src="app.js"></script>
+  </head>
+  <body>
+    <!-- Inloggning -->
+    <div id="auth-section">
+      <h2>Logga in</h2>
+      <form id="login-form">
+        <input type="text" id="username" placeholder="Användarnamn" required />
+        <input type="password" id="password" placeholder="Lösenord" required />
+        <button type="submit">Logga in</button>
+      </form>
+    </div>
+
+    <!-- Huvudinnehåll (döljs tills man är inloggad) -->
+    <div id="app-section" class="hidden">
+      <button id="logout-btn">Logga ut</button>
+      <h1>Boka ett rum</h1>
+
+      <form id="booking-form">
+        <label for="room-select">Välj rum</label>
+        <select id="room-select" required>
+          <option value="">Laddar rum...</option>
+        </select>
+
+        <label for="start-time">Starttid</label>
+        <input type="datetime-local" id="start-time" required />
+
+        <label for="end-time">Sluttid</label>
+        <input type="datetime-local" id="end-time" required />
+
+        <button type="submit">Skapa bokning</button>
+      </form>
+
+      <h2>Notiser i realtid</h2>
+      <div id="notifications"></div>
+
+      <h2>Aktuella bokningar</h2>
+      <ul id="booking-list"></ul>
+    </div>
+  </body>
+</html>

@@ -1,6 +1,8 @@
 import { createClient } from 'redis';
 
-export const redis = createClient({ url: process.env.REDIS_URL });
+export const redis = process.env.REDIS_URL
+  ? createClient({ url: process.env.REDIS_URL })
+  : null;
 
 redis.on('error', (err) => {
   console.error('Redis-fel', err.message);
