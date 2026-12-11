@@ -2,6 +2,7 @@ import { Booking } from '../models/Booking.js';
 import { Room } from '../models/Room.js';
 import mongoose from 'mongoose';
 import { clamp } from '../utils/helpfunctions.js';
+import { getIO } from '../config/socket.js';
 
 //query for filter on ?upcoming=true, ?roomId, (?userId for admin only)
 export const getBookings = async (req, res, next) => {
@@ -44,7 +45,7 @@ export const getBookings = async (req, res, next) => {
   }
 };
 
-//Controll of date-format is done before
+//Controll of date-format is already done
 export const createBooking = async (req, res, next) => {
   const { roomId, startTime, endTime } = req.body ?? {};
 
@@ -91,6 +92,12 @@ export const createBooking = async (req, res, next) => {
       userId: req.user.id,
       startTime: start,
       endTime: end,
+    });
+
+    const io = getIO();
+    io.emit('booking:created', {
+      message: 'En ny bokning har skapats!',
+      booking: newBooking,
     });
     res.status(201).json({ message: 'Bokning skapad', booking: newBooking });
   } catch (error) {
@@ -154,6 +161,13 @@ export const updateBooking = async (req, res, next) => {
 
     booking.set({ roomId: updatedRoomId, startTime: start, endTime: end });
     const updatedBooking = await booking.save();
+
+    const io = getIO();
+    io.emit('booking:updated', {
+      message: 'En bokning har uppdaterats!',
+      booking: updatedBooking,
+    });
+
     return res
       .status(200)
       .json({ message: 'Bokning uppdaterad', booking: updatedBooking });
@@ -170,6 +184,12 @@ export const deleteBooking = async (req, res, next) => {
     if (!deletedBooking) {
       return res.status(404).json({ error: 'Bokningen hittades inte' });
     }
+
+    const io = getIO();
+    io.emit('booking:deleted', {
+      message: 'En bokning har tagits bort!',
+      booking: deletedBooking,
+    });
 
     return res
       .status(200)
