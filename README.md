@@ -26,8 +26,8 @@ Detta projekt är en del av utbildningen Fullstack-utvecklare vid Företagsunive
 1. **Klona repot och installera beroenden:**
 
    ```bash
-   git clone <https://github.com/sara-almqvist/project_bookingplatform>
-   cd <projekt>
+   git clone https://github.com/sara-almqvist/project_bookingplatform
+   cd projekt
    npm install
    ```
 
@@ -111,9 +111,9 @@ Authorization: Bearer <din_jwt_token>
     }
   }
   ```
-- **Felkoder**
-  400 om det är ett annat format än text eller ett tomt värde för username och password.
-  400 om lösenordet inte uppfyller uppställda lösenordskrav
+- **Felkoder**\
+  400 om det är ett annat format än text eller ett tomt värde för username och password.\
+  400 om lösenordet inte uppfyller uppställda lösenordskrav\
   409 om användarnamnet är upptaget
 
 #### 2. Logga in
@@ -132,8 +132,8 @@ Authorization: Bearer <din_jwt_token>
     "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
   }
   ```
-- **Felkoder**
-  400 om det är ett annat format än text eller ett tomt värde för username och password.
+- **Felkoder**\
+  400 om det är ett annat format än text eller ett tomt värde för username och password.\
   401 om det är fel användarnamn eller lösenord
 
 #### 3. Skapa ett rum (Admin)
@@ -162,10 +162,10 @@ Authorization: Bearer <din_jwt_token>
 
   ````
 
-- **Felkoder**
-  401 om JWT-token saknas eller är ogiltigt
-  403 om obehörig
-  400 om något fält inte är korrekt ifyllt (saknas eller fel format)
+- **Felkoder**\
+  401 om JWT-token saknas eller är ogiltigt\
+  403 om obehörig\
+  400 om något fält inte är korrekt ifyllt (saknas eller fel format)\
   409 om rumsnamnet är upptaget
 
 #### 4. Uppdatera ett rum (Admin)
@@ -194,10 +194,10 @@ Authorization: Bearer <din_jwt_token>
 
   ````
 
-- **Felkoder**
-  401 om JWT-token saknas eller är ogiltigt
-  403 om obehörig
-  400 om något fält inte är korrekt ifyllt eller ogiltigt rums-ID.
+- **Felkoder**\
+  401 om JWT-token saknas eller är ogiltigt\
+  403 om obehörig\
+  400 om något fält inte är korrekt ifyllt eller ogiltigt rums-ID.\
   404 om rummet inte hittas
 
 #### 5. Ta bort ett rum (Admin)
@@ -226,9 +226,9 @@ Authorization: Bearer <din_jwt_token>
 
   ````
 
-- **Felkoder**
-  401 om JWT-token saknas eller är ogiltigt
-  403 om obehörig
+- **Felkoder**\
+  401 om JWT-token saknas eller är ogiltigt\
+  403 om obehörig\
   404 om rummet inte hittas
 
 #### 6. Skapa en bokning
@@ -256,12 +256,14 @@ Authorization: Bearer <din_jwt_token>
     }
   }
   ```
-- **Vanliga felkoder:**
-  - `400 Bad Request` – Ogiltigt `roomId`, sluttid före starttid eller passerad starttid.
-  - `404 Not Found` – Rummet existerar inte.
-  - `409 Conflict` – Rummet är redan bokat under den valda tiden.
+- **Felkoder:**\
+  401 om JWT-token saknas eller är ogiltigt\
+  403 om obehörig\
+  400 om något fält inte är korrekt ifyllt (t ex sluttid före starttid) eller ogiltigt rums-ID.\
+  404 om rummet inte finns.\
+  409 om rummet redan är bokat under den valda tiden.
 
-#### 5. Hämta och filtrera bokningar
+#### 7. Hämta och filtrera bokningar
 
 - **Rutt:** `GET /bookings`
 - **Headers:** `Authorization: Bearer <token>`
