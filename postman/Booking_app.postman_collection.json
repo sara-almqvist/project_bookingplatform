@@ -1,0 +1,1056 @@
+{
+  "info": {
+    "_postman_id": "296ad771-dcde-4ad3-87e1-da3bd7aeac2b",
+    "name": "Booking_app",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "60122241",
+    "_collection_link": "https://go.postman.co/collection/60122241-296ad771-dcde-4ad3-87e1-da3bd7aeac2b?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "Users",
+      "item": [
+        {
+          "name": "Hämta alla användare",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/users",
+              "host": ["{{baseUrl}}"],
+              "path": ["users"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Ta bort användare",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/users/{{lastCreatedUserId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["users", "{{lastCreatedUserId}}"]
+            }
+          },
+          "response": []
+        }
+      ],
+      "auth": {
+        "type": "bearer",
+        "bearer": [
+          {
+            "key": "token",
+            "value": "{{authToken}}",
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Registrera ny användare",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const response = pm.response.json();",
+                  "if (response.token) {",
+                  "    pm.environment.set(\"authToken\", response.token);",
+                  "}",
+                  "if (response.user.id) {pm.environment.set(\"lastCreatedUserId\", response.user.id); }",
+                  ""
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"username\": \"{{$randomUserName}}\", \"password\": \"\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/register",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "register"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Felflöde ny användare",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const response = pm.response.json();",
+                  "if (response.token) {",
+                  "    pm.environment.set(\"authToken\", response.token);",
+                  "}",
+                  ""
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"username\": \"strul\", \"password\": \"123\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/register",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "register"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Logga in",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const response = pm.response.json();",
+                  "if (response.token) {",
+                  "    pm.environment.set(\"authToken\", response.token);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"username\": \"Nils\", \"password\": \"\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "login"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Rooms",
+      "item": [
+        {
+          "name": "Skapa ett nytt rum",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const response = pm.response.json();",
+                  "if (pm.response.code === 201)",
+                  "{pm.environment.set(\"lastCreatedId\", response.room.id)};"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\": \"Minken\", \"capacity\": 3, \"type\": \"workspace\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/rooms",
+              "host": ["{{baseUrl}}"],
+              "path": ["rooms"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Hämta rum",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/rooms",
+              "host": ["{{baseUrl}}"],
+              "path": ["rooms"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Uppdatera ett rum",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\": \"Minken\", \"capacity\": 4, \"type\": \"workspace\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/rooms/{{lastCreatedId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["rooms", "{{lastCreatedId}}"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Ta bort ett rum",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/rooms/{{lastCreatedId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["rooms", "{{lastCreatedId}}"]
+            }
+          },
+          "response": []
+        }
+      ],
+      "auth": {
+        "type": "bearer",
+        "bearer": [
+          {
+            "key": "token",
+            "value": "{{authToken}}",
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Bookings",
+      "item": [
+        {
+          "name": "Skapa ny bokning",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const response = pm.response.json();",
+                  "if (pm.response.code === 201)",
+                  "{pm.environment.set(\"lastCreatedBookingId\", response.booking._id)};"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"roomId\": \"6b154e00c0ec51b0824f9c10\",\n  \"startTime\": \"2026-12-13T09:00:00+01:00\",\n  \"endTime\": \"2026-12-13T10:00:00+01:00\"\n}\n",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/bookings",
+              "host": ["{{baseUrl}}"],
+              "path": ["bookings"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Hämta bokningar",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Bokningar hämtades (200)\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/bookings",
+              "host": ["{{baseUrl}}"],
+              "path": ["bookings"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Admin: Hämta utvalda bokningar",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/bookings?userId=6b1552784d196b618853400a&roomId=6b154e00c0ec51b0824f9c10&upcoming=true",
+              "host": ["{{baseUrl}}"],
+              "path": ["bookings"],
+              "query": [
+                {
+                  "key": "userId",
+                  "value": "6b1552784d196b618853400a"
+                },
+                {
+                  "key": "roomId",
+                  "value": "6b154e00c0ec51b0824f9c10"
+                },
+                {
+                  "key": "upcoming",
+                  "value": "true"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Uppdatera bokning",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"roomId\": \"6b154e00c0ec51b0824f9c10\",\n  \"startTime\": \"2026-12-22T14:40:00+01:00\",\n  \"endTime\": \"2026-12-22T15:00:00+01:00\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/bookings/{{lastCreatedBookingId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["bookings", "{{lastCreatedBookingId}}"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Ta bort bokning",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/bookings/{{lastCreatedBookingId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["bookings", "{{lastCreatedBookingId}}"]
+            }
+          },
+          "response": []
+        }
+      ],
+      "auth": {
+        "type": "bearer",
+        "bearer": [
+          {
+            "key": "token",
+            "value": "{{authToken}}",
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Testflöde",
+      "item": [
+        {
+          "name": "Logga in admin",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const response = pm.response.json();",
+                  "if (response.token) {",
+                  "    pm.environment.set(\"adminAuthToken\", response.token);",
+                  "}",
+                  "",
+                  "pm.test(\"Inloggning lyckades (200)\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"username\": \"superadmin\", \"password\": \"\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "login"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Skapa ett nytt rum",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const response = pm.response.json();",
+                  "if (pm.response.code === 201)",
+                  "{pm.environment.set(\"lastCreatedRoomId\", response.room.id)};",
+                  "",
+                  "pm.test(\"Rum skapades (201)\", () => {",
+                  "    pm.response.to.have.status(201);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminAuthToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\": \"Katten\", \"capacity\": 7, \"type\": \"workspace\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/rooms",
+              "host": ["{{baseUrl}}"],
+              "path": ["rooms"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Logga in user",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const response = pm.response.json();",
+                  "if (response.token) {",
+                  "    pm.environment.set(\"userAuthToken\", response.token);",
+                  "}",
+                  "",
+                  "pm.test(\"Inloggning lyckades (200)\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Svarstid under 500ms\", () => {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(500);",
+                  "});",
+                  "",
+                  "pm.test(\"Token finns i svaret\", () => {",
+                  "    pm.expect(response).to.have.property(\"token\");",
+                  "    pm.expect(response.token).to.be.a(\"string\").and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"username\": \"Nils\", \"password\": \"\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "login"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Skapa ny bokning dynamiskt",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const response = pm.response.json();",
+                  "if (pm.response.code === 201)",
+                  "{pm.environment.set(\"lastCreatedBookingId\", response.booking._id)};",
+                  "",
+                  "pm.test(\"User 1 skapade bokning (201)\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.test(\"Response has correct message\", function () {",
+                  "    pm.expect(response.message).to.eql(\"Bokning skapad\");",
+                  "});",
+                  "",
+                  "pm.test(\"Response contains booking details\", function () {",
+                  "    pm.expect(response).to.have.property(\"booking\");",
+                  "    pm.expect(response.booking).to.have.property(\"_id\");",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Skapa en starttid som alltid är 24 timmar framåt i tiden",
+                  "const start = new Date(Date.now() + 24 * 60 * 60 * 1000);",
+                  "",
+                  "// Skapa en sluttid som är 2 timmar efter starttiden (26 timmar framåt)",
+                  "const end = new Date(Date.now() + 26 * 60 * 60 * 1000);",
+                  "",
+                  "// Spara datumen som variabler i ISO-format (t.ex. \"2026-12-13T14:29:00.000Z\")",
+                  "pm.collectionVariables.set(\"dynamicStartTime\", start.toISOString());",
+                  "pm.collectionVariables.set(\"dynamicEndTime\", end.toISOString());",
+                  ""
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{userAuthToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"roomId\": \"{{lastCreatedRoomId}}\",\n  \"startTime\": \"{{dynamicStartTime}}\",\n  \"endTime\": \"{{dynamicEndTime}}\"\n}\n",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/bookings",
+              "host": ["{{baseUrl}}"],
+              "path": ["bookings"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Skapa dubbelbokning",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Stoppar bokningskonflikt med 409\", () => {",
+                  "    pm.response.to.have.status(409);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{userAuthToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"roomId\": \"{{lastCreatedRoomId}}\",\n  \"startTime\": \"{{dynamicStartTime}}\",\n  \"endTime\": \"{{dynamicEndTime}}\"\n}\n",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/bookings",
+              "host": ["{{baseUrl}}"],
+              "path": ["bookings"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Skapa bokning passerad tid",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Stoppar passerad starttid med 400\", () => {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test(\"Returnerar rätt felmeddelande\", () => {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data.error).to.eql(\"Starttiden har redan passerat\");",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Skapa en starttid som ligger 1 timme bakåt i tiden",
+                  "const pastStart = new Date(Date.now() - 60 * 60 * 1000);",
+                  "const futureEnd = new Date(Date.now() + 60 * 60 * 1000);",
+                  "",
+                  "pm.collectionVariables.set(\"pastStartTime\", pastStart.toISOString());",
+                  "pm.collectionVariables.set(\"futureEndTime\", futureEnd.toISOString());",
+                  ""
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{userAuthToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"roomId\": \"{{lastCreatedRoomId}}\",\n  \"startTime\": \"{{pastStartTime}}\",\n  \"endTime\": \"{{futureEndTime}}\"\n}\n",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/bookings",
+              "host": ["{{baseUrl}}"],
+              "path": ["bookings"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Skapa bokning - sluttid före starttid",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Stoppar sluttid före starttid med 400\", () => {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test(\"Returnerar rätt felmeddelande\", () => {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data.error).to.eql(\"Sluttiden måste vara efter starttiden\");",
+                  "});",
+                  ""
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Starttid om 5 timmar, men sluttid om 3 timmar (alltså före starttiden)",
+                  "const start = new Date(Date.now() + 5 * 60 * 60 * 1000);",
+                  "const end = new Date(Date.now() + 3 * 60 * 60 * 1000);",
+                  "",
+                  "pm.collectionVariables.set(\"invalidStartTime\", start.toISOString());",
+                  "pm.collectionVariables.set(\"invalidEndTime\", end.toISOString());",
+                  "",
+                  ""
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{userAuthToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"roomId\": \"{{lastCreatedRoomId}}\",\n    \"startTime\": \"{{invalidStartTime}}\",\n  \"endTime\": \"{{invalidEndTime}}\"\n}\n",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/bookings",
+              "host": ["{{baseUrl}}"],
+              "path": ["bookings"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Hämta bokningar",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{userAuthToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/bookings",
+              "host": ["{{baseUrl}}"],
+              "path": ["bookings"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Logga in user 2",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const response = pm.response.json();",
+                  "if (response.token) {",
+                  "    pm.environment.set(\"user2AuthToken\", response.token);",
+                  "}",
+                  "",
+                  "pm.test(\"Inloggning lyckades (200)\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Svarstid under 500ms\", () => {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(500);",
+                  "});",
+                  "",
+                  "pm.test(\"Token finns i svaret\", () => {",
+                  "    pm.expect(response).to.have.property(\"token\");",
+                  "    pm.expect(response.token).to.be.a(\"string\").and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"username\": \"Karin\", \"password\": \"\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "login"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Ta bort  någon annans bokning",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Obehörig radering stoppades med 403 Forbidden\", () => {",
+                  "    pm.response.to.have.status(403);",
+                  "});",
+                  ""
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{user2AuthToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/bookings/{{lastCreatedBookingId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["bookings", "{{lastCreatedBookingId}}"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Ta bort egen bokning",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Behörig användare tar bort sin bokning (200)\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{userAuthToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/bookings/{{lastCreatedBookingId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["bookings", "{{lastCreatedBookingId}}"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Ta bort rum som user",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Obehörig radering stoppades med 403 Forbidden\", () => {",
+                  "    pm.response.to.have.status(403);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{user2AuthToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/rooms/{{lastCreatedRoomId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["rooms", "{{lastCreatedRoomId}}"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Ta bort rum som admin",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Borttagande av rum av admin (200)\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminAuthToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/rooms/{{lastCreatedRoomId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["rooms", "{{lastCreatedRoomId}}"]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": ""
+    },
+    {
+      "key": "dynamicStartTime",
+      "value": ""
+    },
+    {
+      "key": "dynamicEndTime",
+      "value": ""
+    },
+    {
+      "key": "pastStartTime",
+      "value": ""
+    },
+    {
+      "key": "futureEndTime",
+      "value": ""
+    },
+    {
+      "key": "invalidStartTime",
+      "value": ""
+    },
+    {
+      "key": "invalidEndTime",
+      "value": ""
+    }
+  ]
+}

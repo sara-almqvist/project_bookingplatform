@@ -305,3 +305,14 @@ Klienter ansluter mot `http://localhost:3000` (med valfri `auth: { token }` i ha
 - `booking:created` – Skickas när en ny bokning har skapats. Innehåller `{ message, booking }`.
 - `booking:updated` – Skickas när en befintlig bokning har ändrats. Innehåller `{ message, booking }`.
 - `booking:deleted` – Skickas när en befintlig bokning har raderats. Innehåller `{ message, booking }`.
+
+---
+
+## API-tester med Postman
+
+I mappen `postman/` finns en färdig Postman Collection med automatiserade tester för autentisering, behörigheter och bokningsflöden.
+
+1. Öppna Postman och klicka på **Import**.
+2. Välj filen `postman/rumsbokning.postman_collection.json`.
+3. Fyll i lösenord i inloggningstegen.
+4. Klicka på de tre prickarna bredvid mappen Testflöde och välj **Run** för att köra hela testflödet automatiskt.
