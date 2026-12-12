@@ -9,6 +9,9 @@ const bookingForm = document.getElementById('booking-form');
 const roomSelect = document.getElementById('room-select');
 const bookingList = document.getElementById('booking-list');
 const notifications = document.getElementById('notifications');
+const loginBox = document.getElementById('login-box');
+const registerBox = document.getElementById('register-box');
+const registerForm = document.getElementById('register-form');
 
 // Kontrollera inloggningsstatus vid start
 if (token) {
@@ -18,8 +21,8 @@ if (token) {
 // 1. Logga in och spara JWT
 loginForm.addEventListener('submit', async (e) => {
   e.preventDefault();
-  const username = document.getElementById('username').value;
-  const password = document.getElementById('password').value;
+  const username = document.getElementById('login-username').value;
+  const password = document.getElementById('login-password').value;
 
   const res = await fetch(`${BASE_URL}/auth/login`, {
     method: 'POST',
@@ -45,6 +48,53 @@ document.getElementById('logout-btn').addEventListener('click', () => {
   if (socket) socket.disconnect();
   authSection.classList.remove('hidden');
   appSection.classList.add('hidden');
+});
+
+// Växla till registreringsvyn
+document.getElementById('show-register-btn').addEventListener('click', () => {
+  loginBox.classList.add('hidden');
+  registerBox.classList.remove('hidden');
+});
+
+// Växla tillbaka till inloggningsvyn
+document.getElementById('show-login-btn').addEventListener('click', () => {
+  registerBox.classList.add('hidden');
+  loginBox.classList.remove('hidden');
+});
+
+// Hantera registrering
+registerForm.addEventListener('submit', async (e) => {
+  e.preventDefault();
+
+  const userData = {
+    username: document.getElementById('register-username').value,
+    password: document.getElementById('register-password').value,
+  };
+
+  const res = await fetch(`${BASE_URL}/auth/register`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(userData),
+  });
+
+  const data = await res.json();
+
+  if (res.ok) {
+    // Om din backend skickar tillbaka en token direkt vid registrering:
+    if (data.token) {
+      token = data.token;
+      localStorage.setItem('token', token);
+      await showApp();
+    } else {
+      // Annars, skicka användaren till inloggningen
+      alert('Kontot är skapat! Du kan nu logga in.');
+      registerForm.reset();
+      registerBox.classList.add('hidden');
+      loginBox.classList.remove('hidden');
+    }
+  } else {
+    alert(data.message || data.error || 'Kunde inte registrera konto');
+  }
 });
 
 // Visa appen och starta anslutningar
@@ -91,7 +141,12 @@ async function loadRooms() {
   rooms.forEach((room) => {
     const option = document.createElement('option');
     option.value = room._id; // Skickar ObjectId som värde
-    option.textContent = room.name || room._id; // Visar rummets namn
+    const name = room.name || 'Namnlöst rum';
+    const capacity = room.capacity
+      ? `${room.capacity} platser`
+      : 'Okänd kapacitet';
+    const type = room.type ? ` – ${room.type}` : '';
+    option.textContent = `${name} (${capacity}${type})`;
     roomSelect.appendChild(option);
   });
 }

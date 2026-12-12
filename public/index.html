@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="sv">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -36,14 +36,57 @@
     <script type="module" src="app.js"></script>
   </head>
   <body>
-    <!-- Inloggning -->
+    <!-- Autentisering (Inloggning & Registrering) -->
     <div id="auth-section">
-      <h2>Logga in</h2>
-      <form id="login-form">
-        <input type="text" id="username" placeholder="Användarnamn" required />
-        <input type="password" id="password" placeholder="Lösenord" required />
-        <button type="submit">Logga in</button>
-      </form>
+      <!-- Inloggningsformulär -->
+      <div id="login-box">
+        <h2>Logga in</h2>
+        <form id="login-form">
+          <input
+            type="text"
+            id="login-username"
+            placeholder="Användarnamn"
+            required
+          />
+          <input
+            type="password"
+            id="login-password"
+            placeholder="Lösenord"
+            required
+          />
+          <button type="submit">Logga in</button>
+        </form>
+        <p>
+          Har du inget konto?
+          <button type="button" id="show-register-btn">
+            Registrera dig här
+          </button>
+        </p>
+      </div>
+
+      <!-- Registreringsformulär (dolt från start) -->
+      <div id="register-box" class="hidden">
+        <h2>Skapa nytt konto</h2>
+        <form id="register-form">
+          <input
+            type="text"
+            id="register-username"
+            placeholder="Användarnamn"
+            required
+          />
+          <input
+            type="password"
+            id="register-password"
+            placeholder="Lösenord"
+            required
+          />
+          <button type="submit">Registrera konto</button>
+        </form>
+        <p>
+          Har du redan ett konto?
+          <button type="button" id="show-login-btn">Logga in här</button>
+        </p>
+      </div>
     </div>
 
     <!-- Huvudinnehåll (döljs tills man är inloggad) -->

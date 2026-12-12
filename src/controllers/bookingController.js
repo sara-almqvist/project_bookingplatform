@@ -8,9 +8,13 @@ import { getIO } from '../config/socket.js';
 export const getBookings = async (req, res, next) => {
   const isUser = req.user.role === 'user';
   const filter = isUser ? { userId: req.user.id } : {};
-  const { upcoming, roomId } = req.query;
+  const { upcoming, roomId, userId } = req.query;
   const page = clamp(Number.parseInt(req.query.page) || 1, 1, 1000);
-  const limit = clamp(Number.parseInt(req.query.limit || 50, 1, 50));
+  const limit = clamp(Number.parseInt(req.query.limit) || 50, 1, 50);
+
+  if (roomId && !mongoose.Types.ObjectId.isValid(roomId)) {
+    return res.status(400).json({ error: 'Ogiltigt roomId' });
+  }
 
   Object.assign(
     filter,
@@ -18,18 +22,11 @@ export const getBookings = async (req, res, next) => {
     roomId && { roomId }
   );
 
-  if (roomId && !mongoose.Types.ObjectId.isValid(roomId)) {
-    return res.status(400).json({ error: 'Ogiltigt roomId' });
-  }
-
-  if (req.user.role === 'admin') {
-    if (
-      req.query.userId &&
-      !mongoose.Types.ObjectId.isValid(req.query.userId)
-    ) {
+  if (req.user.role === 'admin' && userId) {
+    if (!mongoose.Types.ObjectId.isValid(userId)) {
       return res.status(400).json({ error: 'Ogiltigt userId' });
     }
-    Object.assign(filter, req.query.userId && { userId: req.query.userId });
+    filter.userId = userId;
   }
 
   try {
