@@ -13,13 +13,14 @@ import {
 
 const router = express.Router();
 
-//Endast admin för samtliga roomRoutes
-router.use(requireAuth, requireRole('admin'), authorize('handleRooms'));
+router.use(requireAuth);
 
 router
   .route('/')
-  .get(getAllRooms)
+  .get(authorize('seeRooms'), getAllRooms)
   .post(
+    requireRole('admin'),
+    authorize('handleRooms'),
     validateTextFields('name', 'type'),
     validateNumberFields('capacity'),
     createRoom
@@ -28,10 +29,12 @@ router
 router
   .route('/:id')
   .put(
+    requireRole('admin'),
+    authorize('handleRooms'),
     validateTextFields('name', 'type'),
     validateNumberFields('capacity'),
     updateRoom
   )
-  .delete(deleteRoom);
+  .delete(requireRole('admin'), authorize('handleRooms'), deleteRoom);
 
 export default router;

@@ -1,4 +1,4 @@
-const user = ['readOwn', 'createOwn', 'updateOwn', 'deleteOwn'];
+const user = ['readOwn', 'createOwn', 'updateOwn', 'deleteOwn', 'seeRooms'];
 
 const admin = [...user, 'handleRooms', 'handleBookings', 'handleUsers'];
 

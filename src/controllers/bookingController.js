@@ -2,14 +2,19 @@ import { Booking } from '../models/Booking.js';
 import { Room } from '../models/Room.js';
 import mongoose from 'mongoose';
 import { clamp } from '../utils/helpfunctions.js';
+import { getIO } from '../config/socket.js';
 
 //query for filter on ?upcoming=true, ?roomId, (?userId for admin only)
 export const getBookings = async (req, res, next) => {
   const isUser = req.user.role === 'user';
   const filter = isUser ? { userId: req.user.id } : {};
-  const { upcoming, roomId } = req.query;
+  const { upcoming, roomId, userId } = req.query;
   const page = clamp(Number.parseInt(req.query.page) || 1, 1, 1000);
-  const limit = clamp(Number.parseInt(req.query.limit || 50, 1, 50));
+  const limit = clamp(Number.parseInt(req.query.limit) || 50, 1, 50);
+
+  if (roomId && !mongoose.Types.ObjectId.isValid(roomId)) {
+    return res.status(400).json({ error: 'Ogiltigt roomId' });
+  }
 
   Object.assign(
     filter,
@@ -17,18 +22,11 @@ export const getBookings = async (req, res, next) => {
     roomId && { roomId }
   );
 
-  if (roomId && !mongoose.Types.ObjectId.isValid(roomId)) {
-    return res.status(400).json({ error: 'Ogiltigt roomId' });
-  }
-
-  if (req.user.role === 'admin') {
-    if (
-      req.query.userId &&
-      !mongoose.Types.ObjectId.isValid(req.query.userId)
-    ) {
+  if (req.user.role === 'admin' && userId) {
+    if (!mongoose.Types.ObjectId.isValid(userId)) {
       return res.status(400).json({ error: 'Ogiltigt userId' });
     }
-    Object.assign(filter, req.query.userId && { userId: req.query.userId });
+    filter.userId = userId;
   }
 
   try {
@@ -44,7 +42,7 @@ export const getBookings = async (req, res, next) => {
   }
 };
 
-//Controll of date-format is done before
+//Controll of date-format is already done
 export const createBooking = async (req, res, next) => {
   const { roomId, startTime, endTime } = req.body ?? {};
 
@@ -91,6 +89,12 @@ export const createBooking = async (req, res, next) => {
       userId: req.user.id,
       startTime: start,
       endTime: end,
+    });
+
+    const io = getIO();
+    io.emit('booking:created', {
+      message: 'En ny bokning har skapats!',
+      booking: newBooking,
     });
     res.status(201).json({ message: 'Bokning skapad', booking: newBooking });
   } catch (error) {
@@ -154,6 +158,13 @@ export const updateBooking = async (req, res, next) => {
 
     booking.set({ roomId: updatedRoomId, startTime: start, endTime: end });
     const updatedBooking = await booking.save();
+
+    const io = getIO();
+    io.emit('booking:updated', {
+      message: 'En bokning har uppdaterats!',
+      booking: updatedBooking,
+    });
+
     return res
       .status(200)
       .json({ message: 'Bokning uppdaterad', booking: updatedBooking });
@@ -170,6 +181,12 @@ export const deleteBooking = async (req, res, next) => {
     if (!deletedBooking) {
       return res.status(404).json({ error: 'Bokningen hittades inte' });
     }
+
+    const io = getIO();
+    io.emit('booking:deleted', {
+      message: 'En bokning har tagits bort!',
+      booking: deletedBooking,
+    });
 
     return res
       .status(200)

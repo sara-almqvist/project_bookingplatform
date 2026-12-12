@@ -1,6 +1,8 @@
 import { app } from './src/app.js';
 import connectDB from './src/config/db.js';
 import { logger } from './src/utils/logger.js';
+import http from 'node:http';
+import { initSocket } from './src/config/socket.js';
 
 //Fånga synkrona fel
 process.on('uncaughtException', (err) => {
@@ -19,7 +21,11 @@ const port = Number(process.env.PORT ?? 3000);
 
 await connectDB();
 
-const server = app.listen(port, (error) => {
+const httpServer = http.createServer(app);
+
+initSocket(httpServer);
+
+httpServer.listen(port, (error) => {
   if (error) throw error;
   console.log(`Servern lyssnar på port ${port}`);
 });
@@ -29,7 +35,7 @@ process.on('unhandledRejection', (reason) => {
   logger.error('UNHANDLED REJECTION! Stänger ner...', {
     reason: reason instanceof Error ? reason.stack : reason,
   });
-  server.close(() => {
+  httpServer.close(() => {
     process.exit(1);
   });
 });
