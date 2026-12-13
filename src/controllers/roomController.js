@@ -60,6 +60,16 @@ export const updateRoom = async (req, res, next) => {
   }
 
   try {
+    const occupiedRoomName = await Room.findOne({
+      name: name,
+      id: { $ne: id },
+    });
+    if (occupiedRoomName) {
+      return res
+        .status(409)
+        .json({ error: 'Namnet finns redan på ett annat rum' });
+    }
+
     const updatedRoom = await Room.findByIdAndUpdate(
       id,
       { name, capacity, type },
