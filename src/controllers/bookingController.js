@@ -34,119 +34,103 @@ export const getBookings = async (req, res, next) => {
     filter.userId = userId;
   }
 
-  try {
-    const bookings = await Booking.find(filter)
-      .sort({ startTime: 1, _id: 1 })
-      .skip((page - 1) * limit)
-      .limit(limit)
-      .populate('roomId', 'name')
-      .populate('userId', 'username');
-    return res.status(200).json({ page, limit, bookings });
-  } catch (error) {
-    next(error);
-  }
+  const bookings = await Booking.find(filter)
+    .sort({ startTime: 1, _id: 1 })
+    .skip((page - 1) * limit)
+    .limit(limit)
+    .populate('roomId', 'name')
+    .populate('userId', 'username');
+  return res.status(200).json({ page, limit, bookings });
 };
 
 //Controll of date-format is already done
 export const createBooking = async (req, res, next) => {
   const { roomId, startTime, endTime } = req.body ?? {};
 
-  try {
-    await verifyRoomExists(roomId);
-    const start = new Date(startTime);
-    const end = new Date(endTime);
+  await verifyRoomExists(roomId);
+  const start = new Date(startTime);
+  const end = new Date(endTime);
 
-    validateBookingTimes({ start, end, checkStartInPast: true });
-    await ensureRoomIsAvailable({ roomId, start, end });
+  validateBookingTimes({ start, end, checkStartInPast: true });
+  await ensureRoomIsAvailable({ roomId, start, end });
 
-    const newBooking = await Booking.create({
-      roomId,
-      userId: req.user.id,
-      startTime: start,
-      endTime: end,
-    });
+  const newBooking = await Booking.create({
+    roomId,
+    userId: req.user.id,
+    startTime: start,
+    endTime: end,
+  });
 
-    const io = getIO();
-    io.emit('booking:created', {
-      message: 'En ny bokning har skapats!',
-      booking: newBooking,
-    });
-    res.status(201).json({ message: 'Bokning skapad', booking: newBooking });
-  } catch (error) {
-    next(error);
-  }
+  const io = getIO();
+  io.emit('booking:created', {
+    message: 'En ny bokning har skapats!',
+    booking: newBooking,
+  });
+  res.status(201).json({ message: 'Bokning skapad', booking: newBooking });
 };
 
 export const updateBooking = async (req, res, next) => {
   const { roomId, startTime, endTime } = req.body ?? {};
   const booking = req.booking; //from loadOwnBooking
 
-  try {
-    ensureBookingIsEditable(booking);
+  ensureBookingIsEditable(booking);
 
-    const updatedRoomId = roomId || booking.roomId;
-    const start = new Date(startTime);
-    const end = new Date(endTime);
+  const updatedRoomId = roomId || booking.roomId;
+  const start = new Date(startTime);
+  const end = new Date(endTime);
 
-    const isStartTimeChanged = start.getTime() !== booking.startTime.getTime();
-    const isEndTimeChanged = end.getTime() !== booking.endTime.getTime();
+  const isStartTimeChanged = start.getTime() !== booking.startTime.getTime();
+  const isEndTimeChanged = end.getTime() !== booking.endTime.getTime();
 
-    validateBookingTimes({
-      start,
-      end,
-      checkStartInPast: isStartTimeChanged,
-      checkEndInPast: isEndTimeChanged,
-    });
+  validateBookingTimes({
+    start,
+    end,
+    checkStartInPast: isStartTimeChanged,
+    checkEndInPast: isEndTimeChanged,
+  });
 
-    if (roomId && roomId !== booking.roomId.toString()) {
-      await verifyRoomExists(roomId);
-    }
-
-    await ensureRoomIsAvailable({
-      roomId: updatedRoomId,
-      startTime: start,
-      endTime: end,
-      excludeBookingId: booking.id,
-    });
-
-    booking.set({ roomId: updatedRoomId, startTime: start, endTime: end });
-    const updatedBooking = await booking.save();
-
-    const io = getIO();
-    io.emit('booking:updated', {
-      message: 'En bokning har uppdaterats!',
-      booking: updatedBooking,
-    });
-
-    return res
-      .status(200)
-      .json({ message: 'Bokning uppdaterad', booking: updatedBooking });
-  } catch (error) {
-    next(error);
+  if (roomId && roomId !== booking.roomId.toString()) {
+    await verifyRoomExists(roomId);
   }
+
+  await ensureRoomIsAvailable({
+    roomId: updatedRoomId,
+    startTime: start,
+    endTime: end,
+    excludeBookingId: booking.id,
+  });
+
+  booking.set({ roomId: updatedRoomId, startTime: start, endTime: end });
+  const updatedBooking = await booking.save();
+
+  const io = getIO();
+  io.emit('booking:updated', {
+    message: 'En bokning har uppdaterats!',
+    booking: updatedBooking,
+  });
+
+  return res
+    .status(200)
+    .json({ message: 'Bokning uppdaterad', booking: updatedBooking });
 };
 
 export const deleteBooking = async (req, res, next) => {
   const booking = req.booking;
   const id = req.params.id; //id is already validated
-  try {
-    ensureBookingIsEditable(booking);
-    const deletedBooking = await Booking.findByIdAndDelete(id);
+  ensureBookingIsEditable(booking);
+  const deletedBooking = await Booking.findByIdAndDelete(id);
 
-    if (!deletedBooking) {
-      return res.status(404).json({ error: 'Bokningen hittades inte' });
-    }
-
-    const io = getIO();
-    io.emit('booking:deleted', {
-      message: 'En bokning har tagits bort!',
-      booking: deletedBooking,
-    });
-
-    return res
-      .status(200)
-      .json({ message: 'Bokningen har tagits bort', booking: deletedBooking });
-  } catch (error) {
-    next(error);
+  if (!deletedBooking) {
+    return res.status(404).json({ error: 'Bokningen hittades inte' });
   }
+
+  const io = getIO();
+  io.emit('booking:deleted', {
+    message: 'En bokning har tagits bort!',
+    booking: deletedBooking,
+  });
+
+  return res
+    .status(200)
+    .json({ message: 'Bokningen har tagits bort', booking: deletedBooking });
 };
