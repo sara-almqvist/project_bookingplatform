@@ -28,9 +28,19 @@ export function errorHandler(err, req, res, next) {
     });
   }
 
+  if (err.name === 'CastError') {
+    return res.status(400).json({
+      error: `Ogiltigt format för ${err.path}`,
+    });
+  }
+
   // Standardfel (500 Internal Server Error)
   const statusCode = err.statusCode || 500;
-  const message = err.message || 'Ett oväntat serverfel inträffade';
+  const isServerError = statusCode >= 500;
+  const message =
+    isServerError && process.env.NODE_ENV === 'production'
+      ? 'Ett oväntat serverfel inträffade'
+      : err.message || 'Ett oväntat serverfel inträffade';
 
   res.status(statusCode).json({
     error: message,

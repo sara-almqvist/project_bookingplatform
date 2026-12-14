@@ -44,12 +44,9 @@ export async function validateNewUser(req, res, next) {
       .status(400)
       .json({ error: 'Lösenordet måste innehålla minst ett specialtecken' });
   }
-  try {
-    req.hashedPassword = await bcrypt.hash(password, 10);
-    next();
-  } catch (error) {
-    next(error);
-  }
+
+  req.hashedPassword = await bcrypt.hash(password, 10);
+  next();
 }
 
 //Check valid JWT

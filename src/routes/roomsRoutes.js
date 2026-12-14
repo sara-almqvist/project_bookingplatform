@@ -15,22 +15,19 @@ const router = express.Router();
 
 router.use(requireAuth);
 
-router
-  .route('/')
-  .get(authorize('seeRooms'), getAllRooms)
-  .post(
-    requireRole('admin'),
-    authorize('handleRooms'),
-    validateTextFields('name', 'type'),
-    validateNumberFields('capacity'),
-    createRoom
-  );
+router.route('/').get(authorize('seeRooms'), getAllRooms).post(
+  requireRole('admin'), //don't need both requireRole('admin') and authorize('handleRooms')
+  authorize('handleRooms'), //unnecessary step for now (all admin has handleRooms)
+  validateTextFields('name', 'type'),
+  validateNumberFields('capacity'),
+  createRoom
+);
 
 router
   .route('/:id')
   .put(
-    requireRole('admin'),
-    authorize('handleRooms'),
+    requireRole('admin'), //don't need both requireRole('admin') and authorize('handleRooms')
+    authorize('handleRooms'), //unnecessary step for now (all admin has handleRooms)
     validateTextFields('name', 'type'),
     validateNumberFields('capacity'),
     updateRoom
