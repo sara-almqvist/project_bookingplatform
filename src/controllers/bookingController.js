@@ -1,8 +1,13 @@
 import { Booking } from '../models/Booking.js';
-import { Room } from '../models/Room.js';
 import mongoose from 'mongoose';
 import { clamp } from '../utils/helpfunctions.js';
 import { getIO } from '../config/socket.js';
+import {
+  ensureBookingIsEditable,
+  verifyRoomExists,
+  ensureRoomIsAvailable,
+  validateBookingTimes,
+} from '../../services/bookingService.js';
 
 //query for filter on ?upcoming=true, ?roomId, (?userId for admin only)
 export const getBookings = async (req, res, next) => {
@@ -46,43 +51,13 @@ export const getBookings = async (req, res, next) => {
 export const createBooking = async (req, res, next) => {
   const { roomId, startTime, endTime } = req.body ?? {};
 
-  if (!mongoose.Types.ObjectId.isValid(roomId)) {
-    return res.status(400).json({ error: 'Ogiltigt rums-ID' });
-  }
-
-  const start = new Date(startTime);
-  const end = new Date(endTime);
-
-  if (end <= start) {
-    return res
-      .status(400)
-      .json({ error: 'Sluttiden måste vara efter starttiden' });
-  }
-
-  const fiveMinutesAgo = Date.now() - 5 * 60 * 1000;
-  if (start < fiveMinutesAgo) {
-    return res.status(400).json({ error: 'Starttiden har redan passerat' });
-  }
-
   try {
-    //Check room exists
-    const room = await Room.findById(roomId);
-    if (!room) {
-      return res.status(404).json({ error: 'Rummet finns inte' });
-    }
+    await verifyRoomExists(roomId);
+    const start = new Date(startTime);
+    const end = new Date(endTime);
 
-    //check if room is available
-    const conflictingBooking = await Booking.findOne({
-      roomId: roomId,
-      startTime: { $lt: end },
-      endTime: { $gt: start },
-    });
-
-    if (conflictingBooking) {
-      return res
-        .status(409)
-        .json({ error: 'Rummet är redan bokat under den valda tiden' });
-    }
+    validateBookingTimes({ start, end, checkStartInPast: true });
+    await ensureRoomIsAvailable({ roomId, start, end });
 
     const newBooking = await Booking.create({
       roomId,
@@ -104,57 +79,35 @@ export const createBooking = async (req, res, next) => {
 
 export const updateBooking = async (req, res, next) => {
   const { roomId, startTime, endTime } = req.body ?? {};
-  const { id } = req.params;
-
-  if (!mongoose.Types.ObjectId.isValid(id)) {
-    return res.status(400).json({ error: 'Ogiltigt boknings-ID' });
-  }
+  const booking = req.booking; //from loadOwnBooking
 
   try {
-    const booking = await Booking.findById(id);
-    if (!booking) {
-      return res.status(404).json({ error: 'Bokningen hittades inte' });
-    }
+    ensureBookingIsEditable(booking);
 
     const updatedRoomId = roomId || booking.roomId;
-    const start = startTime ? new Date(startTime) : booking.startTime;
-    const end = endTime ? new Date(endTime) : booking.endTime;
+    const start = new Date(startTime);
+    const end = new Date(endTime);
 
-    if (end <= start) {
-      return res
-        .status(400)
-        .json({ error: 'Sluttiden måste vara efter starttiden' });
-    }
+    const isStartTimeChanged = start.getTime() !== booking.startTime.getTime();
+    const isEndTimeChanged = end.getTime() !== booking.endTime.getTime();
 
-    const fiveMinutesAgo = Date.now() - 5 * 60 * 1000;
-    if (start < fiveMinutesAgo) {
-      return res.status(400).json({ error: 'Starttiden har redan passerat' });
-    }
-
-    //Check room exists
-    if (roomId) {
-      if (!mongoose.Types.ObjectId.isValid(roomId)) {
-        return res.status(400).json({ error: 'Ogiltigt rums-ID' });
-      }
-    }
-    const room = await Room.findById(roomId);
-    if (!room) {
-      return res.status(404).json({ error: 'Rummet finns inte' });
-    }
-
-    //check if room is available
-    const conflictingBooking = await Booking.findOne({
-      _id: { $ne: id },
-      roomId: updatedRoomId,
-      startTime: { $lt: end },
-      endTime: { $gt: start },
+    validateBookingTimes({
+      start,
+      end,
+      checkStartInPast: isStartTimeChanged,
+      checkEndInPast: isEndTimeChanged,
     });
 
-    if (conflictingBooking) {
-      return res
-        .status(409)
-        .json({ error: 'Rummet är redan bokat under den valda tiden' });
+    if (roomId && roomId !== booking.roomId.toString()) {
+      await verifyRoomExists(roomId);
     }
+
+    await ensureRoomIsAvailable({
+      roomId: updatedRoomId,
+      startTime: start,
+      endTime: end,
+      excludeBookingId: booking.id,
+    });
 
     booking.set({ roomId: updatedRoomId, startTime: start, endTime: end });
     const updatedBooking = await booking.save();
@@ -174,8 +127,10 @@ export const updateBooking = async (req, res, next) => {
 };
 
 export const deleteBooking = async (req, res, next) => {
-  const id = req.params.id; //id har kontrollerats i tidigare middleware
+  const booking = req.booking;
+  const id = req.params.id; //id is already validated
   try {
+    ensureBookingIsEditable(booking);
     const deletedBooking = await Booking.findByIdAndDelete(id);
 
     if (!deletedBooking) {

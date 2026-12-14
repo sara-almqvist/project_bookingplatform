@@ -15,12 +15,12 @@ router.use(requireAuth);
 
 router
   .route('/')
-  .get(authorize('readOwn'), getBookings) //Hämta användarens bokningar (User) eller alla bokningar (Admin)
+  .get(authorize('readOwn'), getBookings) //Get the user's bookings (user) or all bookings (admin)
   .post(
     authorize('createOwn'),
     validateDateFields('startTime', 'endTime'),
     createBooking
-  ); //Skapa en ny bokning
+  );
 
 router
   .route('/:id')
@@ -29,8 +29,8 @@ router
     loadOwnBooking,
     validateDateFields('startTime', 'endTime'),
     updateBooking
-  ) //Uppdatera en bokning
-  .delete(authorize('deleteOwn'), loadOwnBooking, deleteBooking); //Ta bort en bokning
-//Ska bara kunna göras av skaparen eller Admin
+  )
+  .delete(authorize('deleteOwn'), loadOwnBooking, deleteBooking);
+//user can only change own bookings, admin all bookings
 
 export default router;
